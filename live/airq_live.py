@@ -274,8 +274,10 @@ def cmd_alert(a):
 
 
 def cmd_alert_backtest(a):
-    """How early does the rule warn before each unsafe episode? (episode = run of hours above 35.4, gaps of 2 h merged)"""
+    """How early does the rule warn before each episode above 35.4? (episode = run of hours above 35.4, gaps of 2 h merged)"""
     files = sorted(glob.glob(os.path.join(CACHE, "location-3185012-2026*.csv.gz")))
+    until = getattr(a, "until", None)                     # optional last day (YYYYMMDD) so the numbers do not change when newer days are cached
+    if until: files = [f for f in files if os.path.basename(f)[-15:-7] <= until]
     g = regular(pd.concat([load_history()] + ([to_wide(pd.concat([pd.read_csv(f) for f in files]))] if files else [])).groupby(level=0).last())
     s = g["pm25"]; idx = s.index; uns = (s > LIMIT).fillna(False).values; n = len(s)
     eps = []; i = 0
@@ -289,7 +291,7 @@ def cmd_alert_backtest(a):
         else: i += 1
     top = [int(np.argmax(s.values[a_:b_ + 1])) + a_ for a_, b_ in eps]
     rise2 = (s - s.shift(2)); ap = a.approach * LIMIT
-    rules = {f"UNSAFE boundary only (>= {LIMIT})": (s >= LIMIT).values,
+    rules = {f"waiting for the limit (>= {LIMIT})": (s >= LIMIT).values,
              f"approaching ({a.approach:.0%} of {LIMIT} = {ap:.1f})": (s >= ap).values,
              "approaching or rising": ((s >= ap) | ((s >= RISE_FROM_FRAC * LIMIT) & (rise2 >= RISE_BY_FRAC * LIMIT))).fillna(False).values}
     cut = pd.Timestamp("2026-01-01", tz="Asia/Riyadh")
@@ -308,8 +310,8 @@ def cmd_alert_backtest(a):
             weeks = sum(1 for t in idx if sel(t)) / 168
             nc = sum(1 for a_, b_ in runs if sel(idx[a_]) and not uns[a_:b_ + 8].any())
             rows.append((name, cnt, f"{pre / cnt:.0%}", np.median(lead_u) if lead_u else np.nan, np.median(lead_t) if lead_t else np.nan, f"{nc / weeks:.1f}"))
-        print(f"\nUnsafe episodes {label}")
-        print(pd.DataFrame(rows, columns=["rule", "episodes", "warned 1+ h before unsafe", "median hours before unsafe", "median hours before the top", "unconfirmed alerts / week"]).to_string(index=False))
+        print(f"\nEpisodes above {LIMIT} {label}")
+        print(pd.DataFrame(rows, columns=["rule", "episodes", "warned 1+ h before the limit", "median hours before the limit", "median hours before the top", "unconfirmed alerts / week"]).to_string(index=False))
 
 
 if __name__ == "__main__":
