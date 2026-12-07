@@ -1,0 +1,9 @@
+{
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 300,
+      "includeFiles": "{public/**,hosted/**,live/airq_live.py,live/app/server.py,live/cache/**,DataSets/Riyadh_OpenAQ_2024_2025_Combined.csv,data/**,models/**}",
+      "excludeFiles": "{**/*.ipynb,live/app/screens/**,.git/**}"
+    }
+  }
+}

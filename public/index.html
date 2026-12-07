@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Air Quality Forecast for Outdoor Sports, Riyadh</title>
+<style>
+  :root {
+    --paper:#f4f0e6; --paper2:#ebe5d6; --card:#fbf9f3; --ink:#1c1a15; --muted:#6d6759; --rule:#cdc5b1;
+    --safe:#3c7a4b; --caution:#c07b12; --unsafe:#a5301d;
+    --lr:#2b5c8a; --xgb:#9a3f8f; --rf:#1f8a73;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  * { box-sizing:border-box; }
+  html { background:var(--paper); }
+  body { margin:0; color:var(--ink); font:15px/1.55 var(--sans); }
+  .wrap { max-width:1020px; margin:0 auto; padding:0 24px 56px; }
+  button { font-family:var(--sans); }
+  h2 { margin:0; font:700 22px/1.2 var(--serif); }
+  .sub { margin:4px 0 0; color:var(--muted); font-size:13.5px; max-width:760px; }
+  .hint { font-size:12.5px; color:var(--muted); }
+  :focus-visible { outline:3px solid #2b5c8a; outline-offset:2px; }
+
+  .mast { padding:26px 0 14px; border-bottom:2px solid var(--ink); }
+  .mast h1 { margin:0; font:700 30px/1.1 var(--serif); letter-spacing:-.2px; }
+  .mast p { margin:6px 0 0; color:var(--muted); font-size:14px; }
+
+  /* stepper */
+  .stepper { display:none; align-items:center; gap:0; margin:20px 0 0; flex-wrap:wrap; }
+  .st { display:flex; align-items:center; gap:8px; background:none; border:0; padding:4px 0; font:600 13px var(--sans); color:var(--muted); cursor:default; }
+  .st b { width:26px; height:26px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; border:2px solid var(--rule); font:700 12px var(--sans); background:var(--card); transition:all .3s; }
+  .st.done { color:var(--ink); cursor:pointer; } .st.done b { background:var(--ink); border-color:var(--ink); color:var(--paper); }
+  .st.act { color:var(--ink); } .st.act b { border-color:var(--ink); box-shadow:0 0 0 4px rgba(28,26,21,.12); }
+  .bar2 { width:34px; height:2px; background:var(--rule); margin:0 10px; transition:background .3s; } .bar2.done { background:var(--ink); }
+
+  /* screens */
+  .screen { display:none; padding-top:26px; }
+  .screen.on { display:block; animation:enter .38s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes enter { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:none; } }
+  .qhead { font:700 26px/1.2 var(--serif); }
+  .back { background:none; border:0; padding:6px 0; margin-bottom:6px; font:600 13px var(--sans); color:var(--muted); cursor:pointer; }
+  .back:hover { color:var(--ink); }
+
+  .bigs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:20px; }
+  @media (max-width:700px){ .bigs{ grid-template-columns:minmax(0,1fr); } .wrap{ padding:0 16px 40px; } }
+  .bigchoice { text-align:left; background:#fff; border:2px solid var(--rule); border-radius:10px; padding:24px 24px 22px; cursor:pointer; color:var(--ink); transition:transform .15s, box-shadow .15s, border-color .15s; display:grid; gap:8px; }
+  .bigchoice:hover { transform:translateY(-4px); box-shadow:0 10px 24px rgba(0,0,0,.13); border-color:var(--ink); }
+  .bigchoice svg { width:44px; height:44px; stroke:var(--ink); fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .bigchoice b { font:700 24px var(--serif); }
+  .bigchoice span { color:var(--muted); font-size:14.5px; }
+  .bigchoice .go2 { font:700 13px var(--sans); color:var(--ink); letter-spacing:.06em; text-transform:uppercase; margin-top:6px; }
+
+  .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:12px; margin-top:20px; }
+  .pc { text-align:left; background:#fff; border:2px solid var(--rule); border-left:6px solid var(--c); border-radius:8px; padding:12px 14px; cursor:pointer; color:var(--ink); transition:transform .12s, box-shadow .12s; animation:pop .45s both; animation-delay:calc(var(--i)*60ms); }
+  .pc:hover { transform:translateY(-3px); box-shadow:0 6px 16px rgba(0,0,0,.14); border-color:var(--ink); border-left-color:var(--c); }
+  .pc .d { font:700 15px var(--serif); }
+  .pc .p { font:700 28px/1.15 var(--serif); color:var(--c); font-variant-numeric:tabular-nums; }
+  .pc .p small { font:11px var(--mono); color:var(--muted); margin-left:3px; }
+  .pc .l { font:600 10.5px var(--sans); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-top:2px; }
+  @keyframes pop { from { opacity:0; transform:scale(.92) translateY(8px); } to { opacity:1; transform:none; } }
+  .anydate { margin-top:22px; padding-top:18px; border-top:1px solid var(--rule); display:flex; flex-wrap:wrap; align-items:center; gap:10px 12px; }
+  input[type=datetime-local] { padding:10px 12px; border:1px solid var(--rule); border-radius:6px; background:#fff; font:15px var(--sans); color:var(--ink); max-width:100%; }
+  .btn { background:var(--ink); color:var(--paper); border:0; border-radius:6px; padding:11px 24px; font:700 14px var(--sans); cursor:pointer; }
+  .btn:hover { background:#3a362b; } .btn:disabled { opacity:.4; cursor:not-allowed; }
+  .btn.ghost { background:transparent; color:var(--ink); border:1px solid var(--ink); }
+  .btn.ghost:hover { background:rgba(28,26,21,.07); }
+
+  .mcs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:20px; }
+  @media (max-width:760px){ .mcs{ grid-template-columns:minmax(0,1fr); } }
+  .mchoice { text-align:left; background:#fff; border:2px solid var(--rule); border-top:6px solid var(--c); border-radius:8px; padding:16px 18px; cursor:pointer; color:var(--ink); transition:transform .15s, box-shadow .15s; animation:pop .45s both; animation-delay:calc(var(--i)*80ms); display:grid; gap:4px; }
+  .mchoice:hover { transform:translateY(-4px); box-shadow:0 8px 20px rgba(0,0,0,.14); border-color:var(--c); }
+  .mchoice b { font:700 18px var(--serif); color:var(--c); }
+  .mchoice span { font-size:13.5px; color:var(--muted); }
+  .mchoice .tag { font:700 11px var(--sans); letter-spacing:.12em; text-transform:uppercase; color:var(--ink); margin-top:6px; }
+
+  /* loading */
+  .loadbox { max-width:560px; margin:50px auto; text-align:center; }
+  .loadbox h2 { margin-bottom:14px; }
+  .prog { height:8px; background:var(--paper2); border-radius:4px; overflow:hidden; }
+  .prog i { display:block; height:100%; width:35%; background:var(--ink); border-radius:4px; animation:slide 1.2s ease-in-out infinite; }
+  @keyframes slide { 0%{margin-left:-35%} 100%{margin-left:100%} }
+  #stage { margin-top:16px; font:600 14px var(--sans); color:var(--muted); min-height:22px; animation:fade .4s; }
+  @keyframes fade { from{opacity:0} to{opacity:1} }
+
+  .notice { display:none; margin:18px 0 0; padding:10px 14px; background:var(--paper2); border-left:3px solid var(--caution); font-size:13.5px; color:#51472f; animation:enter .3s both; }
+
+  /* result bar */
+  .rbar { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; padding:12px 14px; background:var(--card); border:1px solid var(--rule); border-radius:8px; }
+  .rbar .what { font:700 15px var(--serif); margin-right:auto; }
+  .rbar .what small { display:block; font:12px var(--mono); color:var(--muted); font-weight:400; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { display:flex; align-items:center; gap:8px; background:var(--card); border:2px solid var(--rule); border-radius:999px; padding:6px 14px 6px 11px; font:600 13px var(--sans); color:var(--ink); cursor:pointer; transition:all .2s; }
+  .chip i { width:11px; height:11px; border-radius:50%; background:var(--c); display:block; }
+  .chip.on { border-color:var(--c); box-shadow:inset 0 0 0 1px var(--c); background:#fff; }
+  .rbtn { background:none; border:1px solid var(--rule); border-radius:6px; padding:7px 14px; font:600 13px var(--sans); color:var(--ink); cursor:pointer; }
+  .rbtn:hover { background:#fff; border-color:var(--ink); }
+
+  .tabs { display:flex; border-bottom:1px solid var(--rule); margin-top:18px; }
+  .tab { background:none; border:0; border-bottom:3px solid transparent; padding:12px 22px 10px 0; margin-right:8px; font:700 16px var(--serif); color:var(--muted); cursor:pointer; }
+  .tab.on { color:var(--ink); border-bottom-color:var(--ink); }
+
+  /* alert banner */
+  .alertbar { display:none; align-items:center; gap:14px; margin-top:18px; padding:14px 18px; border-radius:8px; color:#fff; background:var(--c); animation:slidedown .55s cubic-bezier(.2,.8,.2,1) both; }
+  .alertbar .ico { width:34px; height:34px; border-radius:50%; background:rgba(255,255,255,.22); display:flex; align-items:center; justify-content:center; font:800 20px var(--serif); flex:none; }
+  .alertbar.pulse .ico { animation:pulse 1.4s ease-out infinite; }
+  .alertbar b { display:block; font:700 17px var(--serif); }
+  .alertbar span { font-size:13.5px; opacity:.95; }
+  @keyframes slidedown { from { opacity:0; transform:translateY(-14px) scale(.98); } to { opacity:1; transform:none; } }
+  @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(255,255,255,.7); } 100% { box-shadow:0 0 0 16px rgba(255,255,255,0); } }
+
+  .verdict { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:34px; padding:24px 0 22px; border-bottom:1px solid var(--rule); }
+  @media (max-width:760px){ .verdict{ grid-template-columns:minmax(0,1fr); gap:20px; } }
+  .label { font:700 11px var(--sans); letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+  .num { font:700 76px/1 var(--serif); letter-spacing:-2px; margin-top:6px; font-variant-numeric:tabular-nums; }
+  .num small { font:400 15px var(--mono); letter-spacing:0; color:var(--muted); margin-left:8px; }
+  .when { margin-top:8px; font:12.5px var(--mono); color:var(--muted); }
+  .word { font:700 34px/1.1 var(--serif); margin-top:4px; }
+  .word.SAFE{color:var(--safe);} .word.CAUTION{color:var(--caution);} .word.UNSAFE{color:var(--unsafe);}
+  .plain { margin-top:6px; font-size:17px; }
+  .mom { margin-top:12px; padding-top:10px; border-top:1px dashed var(--rule); font-size:13.5px; }
+  .mom b { color:var(--unsafe); }
+  .ruler { margin-top:30px; }
+  .bar { position:relative; height:14px; display:flex; }
+  .bar i { display:block; height:100%; }
+  .z1{ background:var(--safe); width:23.6%; } .z2{ background:var(--caution); width:60%; } .z3{ background:var(--unsafe); width:16.4%; }
+  .mark { position:absolute; top:-22px; height:58px; width:2px; background:var(--ink); transform:translateX(-1px); transition:left 1.1s cubic-bezier(.2,.8,.2,1); }
+  .mark span { position:absolute; top:-2px; left:50%; transform:translateX(-50%); background:var(--ink); color:var(--paper); font:600 12px var(--mono); padding:1px 6px; white-space:nowrap; }
+  .ticks { position:relative; height:44px; margin-top:6px; font:11px var(--mono); color:var(--muted); }
+  .ticks div { position:absolute; top:0; transform:translateX(-50%); text-align:center; white-space:nowrap; }
+  .ticks div::before { content:""; display:block; width:1px; height:5px; background:var(--muted); margin:0 auto 3px; }
+  .ticks .zone { top:22px; font:700 10px var(--sans); letter-spacing:.14em; }
+  .ticks .zone::before { display:none; }
+
+  .hourly { padding:24px 0 6px; }
+  .ask { margin-top:16px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:22px; align-items:center; background:var(--card); border:1px solid var(--rule); border-radius:8px; padding:16px 18px; }
+  @media (max-width:760px){ .ask{ grid-template-columns:minmax(0,1fr); } }
+  .ask .q { font:700 12px var(--sans); letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+  .ask .big { font:700 17px var(--serif); margin-top:2px; }
+  .ask input[type=range] { width:100%; margin:12px 0 2px; accent-color:var(--ink); height:28px; }
+  .ask .ends { display:flex; justify-content:space-between; font:11px var(--mono); color:var(--muted); }
+  .ans { font:700 46px/1 var(--serif); font-variant-numeric:tabular-nums; }
+  .ans small { font:400 14px var(--mono); color:var(--muted); margin-left:6px; }
+  .ans2 { font:700 13px var(--sans); letter-spacing:.08em; margin-top:2px; }
+  .others { margin-top:8px; font:12.5px var(--mono); color:var(--muted); display:flex; flex-wrap:wrap; gap:4px 14px; }
+  .pk { margin:14px 0 0; padding:9px 14px; background:var(--paper2); border-left:3px solid var(--ink); font-size:13.5px; }
+  .strip { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px; padding:16px 0 10px; }
+  @media (max-width:760px){ .strip{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
+  .tile { text-align:left; background:var(--card); border:1px solid var(--rule); border-top:4px solid var(--rule); border-radius:4px; padding:8px 10px; cursor:pointer; color:var(--ink); transition:background .15s, transform .15s; }
+  .strip.anim .tile { animation:pop .45s both; animation-delay:calc(var(--i)*45ms); }
+  .tile:hover { background:#fff; transform:translateY(-2px); }
+  .tile.sel { outline:2px solid var(--ink); background:#fff; }
+  .tile .h { font:700 11px var(--sans); letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+  .tile .v { font:700 26px/1.15 var(--serif); font-variant-numeric:tabular-nums; }
+  .tile .c { font:700 11px var(--sans); letter-spacing:.1em; }
+  .tile .t { font:11px var(--mono); color:var(--muted); margin-top:2px; }
+  .linkbtn { background:none; border:1px solid var(--rule); border-radius:4px; padding:7px 14px; font:600 13px var(--sans); color:var(--ink); cursor:pointer; margin-bottom:18px; }
+  .linkbtn:hover { background:#fff; }
+
+  .chartcard { padding:20px 0 8px; border-top:1px solid var(--rule); margin-top:10px; }
+  .cw { position:relative; }
+  canvas { width:100%; max-width:100%; height:390px; display:block; touch-action:pan-y; }
+  .cursor { position:absolute; top:14px; width:1px; background:var(--ink); opacity:.55; pointer-events:none; display:none; }
+  .tip { position:absolute; display:none; pointer-events:none; background:var(--ink); color:var(--paper); padding:8px 11px; border-radius:5px; font:12.5px/1.45 var(--sans); min-width:150px; box-shadow:0 4px 14px rgba(0,0,0,.25); z-index:5; }
+  .tip b { font-weight:700; } .tip .tt { font:600 11px var(--mono); opacity:.8; margin-bottom:3px; }
+  .tip .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; }
+  .legend { display:flex; flex-wrap:wrap; gap:8px 18px; margin:12px 0 4px; font-size:13px; align-items:center; }
+  .legend .k { display:inline-flex; align-items:center; gap:7px; color:var(--muted); }
+  .legend .k i { width:22px; height:4px; border-radius:2px; display:block; }
+
+  #viewCmp { display:none; padding-top:22px; }
+  .tbl { width:100%; border-collapse:collapse; margin:16px 0 6px; font-size:13.5px; font-variant-numeric:tabular-nums; }
+  .tbl th { text-align:right; font:700 11px var(--sans); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); padding:7px 10px; border-bottom:2px solid var(--ink); }
+  .tbl td { text-align:right; padding:5px 10px; border-bottom:1px solid var(--rule); }
+  .tbl th:first-child, .tbl td:first-child { text-align:left; }
+  .tbl td.sp { color:var(--muted); } .tbl td.act { font-weight:700; }
+  .tbl tr.sum td { font-weight:700; border-top:2px solid var(--ink); background:var(--paper2); }
+  .tbl tr:hover td { background:rgba(28,26,21,.04); }
+  .tbl .c-SAFE{color:var(--safe);} .tbl .c-CAUTION{color:var(--caution);} .tbl .c-UNSAFE{color:var(--unsafe);}
+  .tblwrap { overflow-x:auto; }
+  .cmpcards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:16px; }
+  @media (max-width:760px){ .cmpcards{ grid-template-columns:minmax(0,1fr); } }
+  .mc { background:var(--card); border:1px solid var(--rule); border-top:4px solid var(--c); border-radius:4px; padding:10px 14px; animation:pop .45s both; animation-delay:calc(var(--i)*80ms); }
+  .mc .n { font:700 14px var(--sans); color:var(--c); }
+  .mc .b { font:700 28px/1.2 var(--serif); }
+  .mc .d { font-size:12.5px; color:var(--muted); }
+
+  .trust { padding:26px 0 0; }
+  .cols { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px; margin-top:12px; }
+  @media (max-width:760px){ .cols{ grid-template-columns:minmax(0,1fr); gap:14px; } }
+  .cols > div { border-top:3px solid var(--ink); padding-top:8px; }
+  .cols b { display:block; font:700 11px var(--sans); letter-spacing:.14em; text-transform:uppercase; margin-bottom:3px; }
+  .cols span { font-size:14px; color:#3d392f; }
+  footer { margin-top:30px; padding-top:12px; border-top:1px solid var(--rule); font:11.5px var(--mono); color:var(--muted); }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="mast">
+    <h1>Air Quality Forecast for Outdoor Sports, Riyadh</h1>
+    <p>Air quality class, early warning and a 1 to 24 hour PM2.5 forecast. Data: OpenAQ sensor 3185012.</p>
+  </div>
+
+  <div class="stepper" id="stepper"></div>
+  <div class="notice" id="warn"></div>
+
+  <!-- STEP: type -->
+  <section class="screen on" id="s-type">
+    <div class="qhead">What would you like to see?</div>
+    <div class="bigs">
+      <button class="bigchoice" id="pickLive">
+        <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18"/><path d="M24 12v12l8 5"/></svg>
+        <b>Forecast</b><span>PM2.5 for the next 24 hours, calculated from the newest sensor reading.</span><span class="go2">Start &rarr;</span>
+      </button>
+      <button class="bigchoice" id="pickPast">
+        <svg viewBox="0 0 48 48"><rect x="7" y="10" width="34" height="31" rx="3"/><path d="M7 19h34M16 6v8M32 6v8M15 29l6 5 12-10"/></svg>
+        <b>Past data</b><span>Choose a past day and compare the forecast of the models with the values that were measured.</span><span class="go2">Start &rarr;</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- STEP: day -->
+  <section class="screen" id="s-day">
+    <button class="back" data-back="type">&larr; Back</button>
+    <div class="qhead">Choose a day</div>
+    <p class="sub">Each card is a past pollution peak. The forecast is made a few hours before the peak, using only data recorded before that hour. Any other date can be entered below.</p>
+    <div class="cards" id="cardsPast"></div>
+    <div class="anydate">
+      <span class="hint">Other date and hour:</span>
+      <input type="datetime-local" id="when" step="3600" aria-label="Date and hour">
+      <button class="btn" id="dayNext" disabled>Continue</button>
+      <span class="hint" id="rangeHint"></span>
+    </div>
+  </section>
+
+  <!-- STEP: model -->
+  <section class="screen" id="s-model">
+    <button class="back" id="backModel">&larr; Back</button>
+    <div class="qhead">Choose a model</div>
+    <p class="sub" id="modelSub">The model can be changed again on the results page. All three use the same 23 features.</p>
+    <div class="mcs">
+      <button class="mchoice" data-k="lr" style="--c:var(--lr);--i:0"><b>Linear Regression</b><span>Linear model, one equation per forecast hour.</span><span class="tag">Show forecast &rarr;</span></button>
+      <button class="mchoice" data-k="xgb" style="--c:var(--xgb);--i:1"><b>Tuned XGBoost</b><span>Gradient-boosted trees (150 trees, depth 2), tuned.</span><span class="tag">Show forecast &rarr;</span></button>
+      <button class="mchoice" data-k="rf" style="--c:var(--rf);--i:2"><b>Tuned Random Forest</b><span>Random forest (300 trees, depth 6), tuned.</span><span class="tag">Show forecast &rarr;</span></button>
+    </div>
+  </section>
+
+  <!-- STEP: loading -->
+  <section class="screen" id="s-load">
+    <div class="loadbox"><h2 id="loadTitle">Working</h2><div class="prog"><i></i></div><div id="stage"></div>
+      <p class="hint" id="loadHint" style="margin-top:14px"></p></div>
+  </section>
+
+  <!-- STEP: result -->
+  <section class="screen" id="s-result">
+    <div class="rbar">
+      <div class="what" id="what"></div>
+      <div class="chips" id="chips2">
+        <button class="chip on" data-k="lr" style="--c:var(--lr)"><i></i>Linear Regression</button>
+        <button class="chip" data-k="xgb" style="--c:var(--xgb)"><i></i>Tuned XGBoost</button>
+        <button class="chip" data-k="rf" style="--c:var(--rf)"><i></i>Tuned Random Forest</button>
+      </div>
+      <button class="rbtn" id="chDay">Change day</button>
+      <button class="rbtn" id="startOver">Start over</button>
+    </div>
+
+    <div class="alertbar" id="alert"><div class="ico" id="alIco">!</div><div><b id="alT"></b><span id="alS"></span></div></div>
+
+    <div class="tabs"><button class="tab on" id="tFc">Forecast</button><button class="tab" id="tCmp">Compare all models</button></div>
+
+    <div id="viewFc">
+      <div class="verdict">
+        <div>
+          <div class="label">PM2.5 measured</div>
+          <div class="num"><span id="pm">&ndash;</span><small>&micro;g/m&sup3;</small></div>
+          <div class="when" id="meta"></div>
+          <div class="ruler">
+            <div class="bar"><i class="z1"></i><i class="z2"></i><i class="z3"></i><div class="mark" id="mark"><span id="markv"></span></div></div>
+            <div class="ticks" id="ticks"></div>
+          </div>
+        </div>
+        <div>
+          <div class="label">Class (EPA breakpoints)</div>
+          <div class="word" id="word"></div>
+          <div class="plain" id="plain"></div>
+          <div class="mom" id="mom"></div>
+        </div>
+      </div>
+
+      <div class="hourly">
+        <h2>Hourly predictions: PM2.5 for the coming hours</h2>
+        <p class="sub" id="hSub"></p>
+        <div class="ask">
+          <div>
+            <div class="q">Hours ahead</div>
+            <div class="big" id="askT"></div>
+            <input type="range" id="look" min="1" max="24" value="3" aria-label="Hours ahead">
+            <div class="ends"><span>1 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>24 h</span></div>
+          </div>
+          <div>
+            <div class="ans"><span id="ansV">&ndash;</span><small>&micro;g/m&sup3;</small></div>
+            <div class="ans2" id="ansC"></div>
+            <div class="others" id="others"></div>
+          </div>
+        </div>
+        <div class="pk" id="pk"></div>
+        <div class="strip" id="strip"></div>
+        <button class="linkbtn" id="more">Show all 24 hours</button>
+      </div>
+
+      <div class="chartcard">
+        <h2>The last 24 hours and the next 24</h2>
+        <p class="sub" id="chartNote"></p>
+        <div class="legend" id="fcLegend"></div>
+        <div class="cw" id="cw1"><canvas id="chart"></canvas><div class="cursor"></div><div class="tip"></div></div>
+      </div>
+
+      <div class="trust">
+        <h2>Reliability</h2>
+        <div class="cols">
+          <div><b>1 to 3 hours ahead</b><span>Follows the current level. Linear Regression on 2026 data held out from training: R&sup2; 0.8 at 1 h and 0.5 at 3 h, similar to repeating the last reading. XGBoost and Random Forest did not predict any UNSAFE hour in 2026; Linear Regression caught 5 of the 44.</span></div>
+          <div><b>Early alert</b><span>Warned before 83% of episodes above the CAUTION limit in 2026, with a median lead of 4 hours. About two alerts per week were not followed by an episode.</span></div>
+          <div><b>6 hours and more</b><span>Risk indication only. A rise is followed, but the top of a peak is not predicted and a jump within one hour is not detected.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="viewCmp">
+      <h2>All three models side by side</h2>
+      <p class="sub" id="cSub"></p>
+      <div class="legend" id="cmpLegend"></div>
+      <div class="cw" id="cw2"><canvas id="chart2"></canvas><div class="cursor"></div><div class="tip"></div></div>
+      <div class="pk" id="spread"></div>
+      <div class="cmpcards" id="cards"></div>
+      <div class="tblwrap"><table class="tbl" id="peakTbl"></table></div>
+      <h2 style="margin-top:26px">Hour by hour</h2>
+      <p class="sub">Spread = highest minus lowest model prediction.</p>
+      <div class="tblwrap"><table class="tbl" id="cmpTbl"></table></div>
+    </div>
+  </section>
+
+  <footer>The limits 35.4 and 125.4 are US EPA 2024 PM2.5 breakpoints. SAFE, CAUTION and UNSAFE are this project's grouping of the EPA bands: SAFE = Good and Moderate, CAUTION = Unhealthy for Sensitive Groups and Unhealthy, UNSAFE = Very Unhealthy and Hazardous. The early-alert level 24.8 (70% of 35.4; 87.8 for the 125.4 limit) is this project's own rule, not an EPA value. Sensor data: OpenAQ, location 3185012.</footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const RM = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const COL = {SAFE:"#3c7a4b", CAUTION:"#c07b12", UNSAFE:"#a5301d"};
+const MC = {lr:"#2b5c8a", xgb:"#9a3f8f", rf:"#1f8a73"};
+const MN = {lr:"Linear Regression", xgb:"Tuned XGBoost", rf:"Tuned Random Forest"};
+const PLAIN = {SAFE:"Air quality is good.",
+               CAUTION:"Air quality is moderate. Sensitive groups should reduce outdoor exertion.",
+               UNSAFE:"Air quality is unhealthy. Avoid strenuous outdoor activity."};
+const INK="#1c1a15", MUTED="#6d6759", ALL=["lr","xgb","rf"];
+const AV = d => ALL.filter(k=>d.forecasts[k] && d.forecasts[k].length);   // models that have a forecast for this result
+const FLOW = {live:["type","model","result"], past:["type","day","model","result"]};
+const SNAME = {type:"Type", day:"Day", model:"Model", result:"Result"};
+let kind=null, screen="type", model="lr", when="", last=null, selH=3, showAll=false, view="fc", visible={lr:true,xgb:true,rf:true}, busy=false, stageTimer=null, replayFrom=null;
+
+const hhmm = iso => new Date(iso).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Riyadh"});
+const fmt  = iso => new Date(iso).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"Asia/Riyadh"});
+const fmtD = iso => new Date(iso).toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric",timeZone:"Asia/Riyadh"});
+const cls  = v => v<=35.4 ? "SAFE" : v<=125.4 ? "CAUTION" : "UNSAFE";
+const hourKey = iso => Math.round(new Date(iso).getTime()/3600e3);
+
+/* ---------- navigation ---------- */
+function show(id){
+  screen=id; document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on")); $("s-"+id).classList.add("on");
+  renderStepper(); window.scrollTo({top:0,behavior:RM?"auto":"smooth"});
+}
+function renderStepper(){
+  const st=$("stepper"); if(!kind||screen==="type"){ st.style.display="none"; return; }
+  const flow=FLOW[kind], cur=screen==="load"?"result":screen, ci=flow.indexOf(cur); st.style.display="flex";
+  st.innerHTML=flow.map((s,i)=>{ const c=i<ci?"done":i===ci?"act":""; const lab=s==="type"?(kind==="live"?"Forecast":"Past data"):SNAME[s];
+    return (i?`<span class="bar2 ${i<=ci?"done":""}"></span>`:"")+`<button class="st ${c}" data-s="${s}"${i<ci?"":" tabindex=\"-1\""}><b>${i<ci?"✓":i+1}</b>${lab}</button>`; }).join("");
+  st.querySelectorAll(".st.done").forEach(b=>b.onclick=()=>{ const s=b.dataset.s; if(s==="type"){ startOver(); } else show(s); });
+}
+function startOver(){ kind=null; $("warn").style.display="none"; show("type"); }
+$("pickLive").onclick=()=>{ kind="live"; $("modelSub").textContent="The model can be changed again on the results page. All three use the same 23 features."; $("backModel").dataset.back="type"; show("model"); };
+$("pickPast").onclick=()=>{ kind="past"; $("backModel").dataset.back="day"; show("day"); };
+document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>show(b.dataset.back));
+$("backModel").onclick=()=>show(kind==="past"?"day":"type");
+$("startOver").onclick=startOver; $("chDay").onclick=()=>show("day");
+document.querySelectorAll(".mchoice").forEach(b=>b.onclick=()=>{ model=b.dataset.k; syncChips(); run(); });
+function syncChips(){ document.querySelectorAll("#chips2 .chip").forEach(c=>c.classList.toggle("on",c.dataset.k===model)); }
+document.querySelectorAll("#chips2 .chip").forEach(c=>c.onclick=()=>{ model=c.dataset.k; syncChips(); if(last) renderAll(true); });
+function setView(v){ view=v; $("tFc").classList.toggle("on",v==="fc"); $("tCmp").classList.toggle("on",v==="cmp");
+  $("viewFc").style.display=v==="fc"?"block":"none"; $("viewCmp").style.display=v==="cmp"?"block":"none"; if(last) renderAll(true); }
+$("tFc").onclick=()=>setView("fc"); $("tCmp").onclick=()=>setView("cmp");
+$("look").oninput=e=>{ selH=+e.target.value; if(last) renderAll(false); };
+$("more").onclick=()=>{ showAll=!showAll; if(last) renderAll(false); };
+
+/* ---------- day selection ---------- */
+function pickDay(t){ when=t; $("when").value=t; document.querySelectorAll(".pc").forEach(x=>x.classList.toggle("on",x.dataset.t===t)); $("dayNext").disabled=!t; }
+let presetKey="";
+function loadPresets(){
+  return fetch("/api/presets").then(r=>r.json()).then(d=>{
+    replayFrom=d.replay_from;
+    const key=JSON.stringify(d.presets.map(p=>p.time+p.peak));
+    if(key!==presetKey){                                   // rebuild the cards only when the list changed
+      presetKey=key; const box=$("cardsPast"); box.innerHTML="";
+      d.presets.forEach((p,i)=>{
+        const c=cls(p.peak), b=document.createElement("button"); b.className="pc"; b.dataset.t=p.time; b.style.setProperty("--c",COL[c]); b.style.setProperty("--i",i);
+        b.innerHTML=`<div class="d">${p.date}</div><div class="p">${p.peak.toFixed(0)}<small>µg/m³</small></div><div class="l">Peak at ${p.peak_time}</div><div class="l">Forecast from ${p.time.slice(11,16)}</div>`;
+        b.onclick=()=>{ pickDay(p.time); goModel(); };
+        box.appendChild(b); });
+      document.querySelectorAll(".pc").forEach(x=>x.classList.toggle("on",x.dataset.t===when));
+    }
+    $("when").min=d.replay_from.slice(0,16); $("when").max=d.data_to.slice(0,16);
+    $("rangeHint").textContent="Available: "+fmtD(d.replay_from)+" to "+fmtD(d.data_to)+" "+hhmm(d.data_to)+", one reading per hour. Updated automatically.";
+  }).catch(()=>{});
+}
+loadPresets();
+setInterval(loadPresets, 15*60*1000);                       // refresh the available dates every 15 minutes while the page stays open
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) loadPresets(); });
+$("when").oninput=()=>{ when=$("when").value; document.querySelectorAll(".pc").forEach(x=>x.classList.toggle("on",x.dataset.t===when)); $("dayNext").disabled=!when; };
+$("dayNext").onclick=goModel;
+function goModel(){ $("modelSub").textContent="Forecast for "+fmt(when+":00+03:00")+" (Riyadh time). The model can be changed again on the results page. All three use the same 23 features."; show("model"); }
+
+/* ---------- running ---------- */
+function stages(){ return kind==="past" ? ["Reading the sensor data","Training Linear Regression","Training Tuned XGBoost","Training Tuned Random Forest","Preparing the forecast"] : ["Fetching the newest sensor reading","Preparing the three models","Calculating the forecast"]; }
+async function run(){
+  if(busy) return; busy=true; $("warn").style.display="none";
+  $("loadTitle").textContent = kind==="past" ? "Training the models on earlier data" : "Calculating the forecast";
+  $("loadHint").textContent = kind==="past" ? "The first run for a day takes about 20 seconds. Later runs are instant." : "";
+  show("load"); const sg=stages(); let i=0; $("stage").textContent=sg[0];
+  stageTimer=setInterval(()=>{ i=Math.min(i+1,sg.length-1); $("stage").textContent=sg[i]; $("stage").style.animation="none"; void $("stage").offsetWidth; $("stage").style.animation=""; },kind==="past"?4200:1800);
+  try{
+    const url="/api/predict?mode="+(kind==="past"?"replay&time="+encodeURIComponent(when):"live");
+    const d=await (await fetch(url)).json();
+    if(d.error){ $("warn").textContent=d.error; $("warn").style.display="block"; show(kind==="past"?"day":"model"); return; }
+    last=d; selH=Math.min(selH,24); $("look").value=selH; showAll=false;
+    let w=(d.mode==="live"||d.trained_until)?(d.note||""):""; if(d.age_h!==null && d.age_h>3) w+=(w?" ":"")+"The newest reading is "+Math.round(d.age_h)+" hours old; the status may be out of date.";
+    $("chDay").style.display = kind==="past" ? "inline-block":"none";
+    $("what").innerHTML = kind==="past" ? "Past data<small>"+fmt(d.now.time)+" Riyadh time</small>" : "Forecast<small>Newest reading: "+fmt(d.now.time)+" Riyadh time</small>";
+    const av=AV(d);
+    if(!av.includes(model)){ w+=(w?" ":"")+MN[model]+" is not available for this date in the hosted version (only the peak-day cards include it). Showing Linear Regression instead."; model="lr"; }
+    document.querySelectorAll("#chips2 .chip").forEach(c=>{ const off=!av.includes(c.dataset.k); c.disabled=off; c.style.opacity=off?".4":"1"; c.title=off?"Not available for this date in the hosted version":""; });
+    if(w){ $("warn").textContent=w; $("warn").style.display="block"; }
+    syncChips(); show("result"); setView(view);
+  }catch(e){ $("warn").textContent="Could not reach the server: "+e; $("warn").style.display="block"; show("model"); }
+  finally{ busy=false; clearInterval(stageTimer); }
+}
+
+/* ---------- rendering ---------- */
+const pos = v => Math.min(v,150)/150*100;
+function countUp(el,to,dec){ if(RM){ el.textContent=to.toFixed(dec); return; } const t0=performance.now(), D=900;
+  (function f(t){ const p=Math.min(1,(t-t0)/D), e=1-Math.pow(1-p,3); el.textContent=(to*e).toFixed(dec); if(p<1) requestAnimationFrame(f); else el.textContent=to.toFixed(dec); })(t0); }
+function renderAll(anim){ const d=last; if(!d) return; renderTop(d,anim); if(view==="fc") renderForecast(d,anim); else renderCompare(d,anim); }
+
+function renderTop(d,anim){
+  const n=d.now;
+  if(anim) countUp($("pm"),n.pm25,1); else $("pm").textContent=n.pm25.toFixed(1);
+  let meta=(d.future?"Past data: ":"")+fmt(n.time)+" Riyadh time  |  change in 2 h: "+(n.change2h>=0?"+":"")+n.change2h.toFixed(1);
+  if(d.age_h!==null) meta+="  |  reading "+d.age_h.toFixed(1)+" h old";
+  $("meta").textContent=meta;
+  $("word").textContent=n.class; $("word").className="word "+n.class; $("plain").textContent=PLAIN[n.class];
+  // warning banner
+  const early=n.status.replace(new RegExp("^"+n.class+",?\\s*"),""), al=$("alert"); al.style.display="flex";
+  let c, t, s, ico="!", pulse=false;
+  if(n.class==="UNSAFE"){ c=COL.UNSAFE; t="UNSAFE: air quality is unhealthy"; s="PM2.5 is above the 125.4 limit. Avoid strenuous outdoor activity."; pulse=true; }
+  else if(early){ c=early.indexOf("UNSAFE")>=0?COL.UNSAFE:COL.CAUTION; t="Early warning: "+early; s="PM2.5 is "+n.pm25.toFixed(1)+", change in the last 2 hours "+(n.change2h>=0?"+":"")+n.change2h.toFixed(1)+". Conditions may worsen within hours."; pulse=true; }
+  else if(n.class==="CAUTION"){ c=COL.CAUTION; t="CAUTION: moderate air quality"; s="Sensitive groups should reduce outdoor exertion."; }
+  else { c=COL.SAFE; t="No warning"; s="PM2.5 is below the early-alert level of 24.8."; ico="✓"; }
+  al.style.setProperty("--c",c); al.classList.toggle("pulse",pulse); $("alIco").textContent=ico; $("alT").textContent=t; $("alS").textContent=s;
+  al.style.animation="none"; void al.offsetWidth; al.style.animation="";
+  const m=d.momentum; $("mom").style.display=m?"block":"none";
+  if(m) $("mom").innerHTML="At the current rate of rise (+"+m.slope.toFixed(1)+" per hour) PM2.5 would reach the <b>"+m.to+"</b> limit of "+m.boundary+" in about "+m.hours.toFixed(1)+" h. This extrapolates the rate of change and is not a model forecast.";
+  const mk=$("mark"); if(anim&&!RM){ mk.style.transition="none"; mk.style.left="0%"; void mk.offsetWidth; mk.style.transition=""; }
+  requestAnimationFrame(()=>{ mk.style.left=pos(n.pm25)+"%"; });
+  $("markv").textContent=n.pm25>150?">150":n.pm25.toFixed(1);
+  $("ticks").innerHTML=`<div style="left:0%;transform:none">0</div><div style="left:${pos(24.8)}%;transform:translateX(-85%)">24.8</div><div style="left:${pos(35.4)}%;transform:translateX(-15%)">35.4</div><div style="left:${pos(125.4)}%">125.4</div><div style="left:100%;transform:translateX(-100%)">150</div>
+    <div class="zone" style="left:${pos(35.4)/2}%;color:${COL.SAFE}">SAFE</div><div class="zone" style="left:${(pos(35.4)+pos(125.4))/2}%;color:${COL.CAUTION}">CAUTION</div><div class="zone" style="left:${(pos(125.4)+100)/2}%;color:${COL.UNSAFE}">UNSAFE</div>`;
+}
+
+function actualMap(d){ const m={}; (d.future||[]).forEach(p=>{ m[hourKey(p.t)]=p.v; }); return m; }
+function animateChart(fn){ if(RM){ fn(1); return; } const t0=performance.now(); (function f(t){ const p=Math.min(1,(t-t0)/1100); fn(1-Math.pow(1-p,3)); if(p<1) requestAnimationFrame(f); })(t0); }
+
+function renderForecast(d,anim){
+  const fc=d.forecasts[model], pk=d.peaks[model], act=actualMap(d), byH={}; fc.forEach(f=>byH[f.h]=f);
+  $("hSub").textContent="PM2.5 predicted by "+MN[model]+" for each hour ahead (µg/m³), coloured by EPA class. +1 h is one hour after the newest reading ("+hhmm(d.now.time)+"). Select a box or use the slider for a single hour."+(fc.length<24?" Some hours are not shown: the sensor had no reading at the matching hour on the previous day, which the model requires.":"");
+  const f=byH[selH], t=new Date(new Date(d.now.time).getTime()+selH*3600e3).toISOString();
+  $("askT").textContent="+"+selH+" h ("+hhmm(t)+")";
+  if(f){ if(anim) countUp($("ansV"),f.pm25,1); else $("ansV").textContent=f.pm25.toFixed(1); $("ansC").textContent=f.class; $("ansC").style.color=COL[f.class]; }
+  else { $("ansV").textContent="–"; $("ansC").textContent="No prediction (sensor gap)"; $("ansC").style.color=MUTED; }
+  const a=act[hourKey(t)];
+  $("others").innerHTML=AV(d).map(k=>{ const x=d.forecasts[k].find(q=>q.h===selH); return `<span><b style="color:${MC[k]}">${k==="lr"?"Linear":k==="xgb"?"XGBoost":"Forest"}</b> ${x?x.pm25.toFixed(1):"–"}</span>`; }).join("")+(a!==undefined&&a!==null?`<span><b>Observed</b> ${a.toFixed(1)}</span>`:"");
+  let txt=pk?"Highest predicted value, next 24 h: <b>"+pk.max.toFixed(1)+"</b> ("+pk.class+") at "+hhmm(pk.time)+" (+"+pk.h+" h). "+(pk.has_peak?"A peak is detected in the forecast curve.":"No peak is detected in the forecast curve."):"";
+  if(d.future){ const g=d.future.filter(p=>p.v!==null); if(g.length){ const top=g.reduce((x,y)=>y.v>x.v?y:x); txt+=" Observed maximum: <b>"+top.v.toFixed(0)+"</b> at "+hhmm(top.t)+"."; } }
+  $("pk").innerHTML=txt;
+  const strip=$("strip"); strip.className="strip"+(anim?" anim":""); strip.innerHTML=""; $("more").textContent=showAll?"Show fewer hours":"Show all 24 hours";
+  fc.filter(x=>showAll||[1,2,3,6,12,24].includes(x.h)||x.h===selH).forEach((x,i)=>{
+    const r=act[hourKey(x.time)], el=document.createElement("button"); el.className="tile"+(x.h===selH?" sel":""); el.style.borderTopColor=COL[x.class]; el.style.setProperty("--i",i);
+    el.innerHTML=`<div class="h">+${x.h} h</div><div class="v">${x.pm25.toFixed(1)}</div><div class="c" style="color:${COL[x.class]}">${x.class}</div><div class="t">${hhmm(x.time)}${r!==undefined&&r!==null?" &middot; obs. "+r.toFixed(1):""}</div>`;
+    el.onclick=()=>{ selH=x.h; $("look").value=x.h; renderAll(false); };
+    strip.appendChild(el); });
+  $("chartNote").textContent=(d.future?"Models trained only on data before this hour. Black dots: observed values afterwards. ":"Black line: measured. Coloured line: forecast of the selected model. ")+"Hover the chart to read values.";
+  $("fcLegend").innerHTML=`<span class="k"><i style="background:${INK}"></i>Measured${d.future?" / observed":""}</span><span class="k"><i style="background:${MC[model]}"></i>${MN[model]}</span><span class="k"><i style="background:${COL.UNSAFE};height:2px"></i>Rate-of-rise extrapolation</span>`;
+  const keys=[model], cv=$("chart");
+  if(anim) animateChart(p=>drawChart(cv,d,keys,{scenario:true,selH,reveal:p})); else drawChart(cv,d,keys,{scenario:true,selH});
+  hover($("cw1"),cv,d,keys);
+}
+
+function renderCompare(d,anim){
+  const ks=AV(d), act=actualMap(d), hasAct=!!d.future;
+  $("cSub").textContent=(hasAct?"Past data: "+fmt(d.now.time)+" Riyadh time. All three models were trained only on data before this hour and use the same 23 features. Black dots: observed values.":"Newest reading: "+fmt(d.now.time)+" Riyadh time. All three models use the same 23 features. Observed values for the coming hours do not exist yet; use Past data to compare against them.")+" Hover the chart to read values. Select a model name to show or hide it.";
+  $("cmpLegend").innerHTML=ks.map(k=>`<button class="chip ${visible[k]?"on":""}" data-k="${k}" style="--c:${MC[k]}"><i></i>${MN[k]}</button>`).join("")+`<span class="k"><i style="background:${INK}"></i>Measured${hasAct?" / observed":""}</span><span class="k"><i style="background:rgba(28,26,21,.2);height:10px"></i>Spread</span>`;
+  $("cmpLegend").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{ const k=c.dataset.k, n=ks.filter(x=>visible[x]).length; if(visible[k]&&n===1) return; visible[k]=!visible[k]; renderCompare(d,false); });
+  const vis=ks.filter(k=>visible[k]), cv=$("chart2");
+  if(anim) animateChart(p=>drawChart(cv,d,vis,{band:true,reveal:p})); else drawChart(cv,d,vis,{band:true});
+  hover($("cw2"),cv,d,vis);
+  const rows=d.forecasts[ks[0]].map((f,i)=>{ const v=ks.map(k=>d.forecasts[k][i].pm25), a=act[hourKey(f.time)]; return {h:f.h,time:f.time,v,sp:Math.max(...v)-Math.min(...v),a:(a===undefined?null:a)}; });
+  const avg=rows.reduce((s,r)=>s+r.sp,0)/rows.length, mx=rows.reduce((a,b)=>b.sp>a.sp?b:a);
+  $("spread").innerHTML="<b>Spread between models</b> (highest minus lowest prediction): mean <b>"+avg.toFixed(1)+"</b> µg/m³ per hour, maximum <b>"+mx.sp.toFixed(1)+"</b> at +"+mx.h+" h.";
+  $("cards").innerHTML=ks.map((k,i)=>{ const p=d.peaks[k]; return `<div class="mc" style="--c:${MC[k]};--i:${i}"><div class="n">${MN[k]}</div><div class="b">${p.max.toFixed(1)} <small style="font:12px var(--mono);color:var(--muted)">µg/m³</small></div><div class="d">Maximum predicted, at ${hhmm(p.time)} (+${p.h} h), ${p.class}. Peak in curve: ${p.has_peak?"yes":"no"}.</div></div>`; }).join("");
+  let ph="<tr><th>Peak detection</th><th>Highest predicted</th><th>At</th><th>Class</th><th>Peak in curve</th></tr>";
+  ks.forEach(k=>{ const p=d.peaks[k]; ph+=`<tr><td style="color:${MC[k]};font-weight:700">${MN[k]}</td><td>${p.max.toFixed(1)}</td><td>${hhmm(p.time)} (+${p.h} h)</td><td class="c-${p.class}">${p.class}</td><td>${p.has_peak?"yes":"no"}</td></tr>`; });
+  if(hasAct){ const g=d.future.filter(p=>p.v!==null); if(g.length){ const top=g.reduce((a,b)=>b.v>a.v?b:a), c=cls(top.v);
+    ph+=`<tr class="sum"><td>Observed</td><td>${top.v.toFixed(1)}</td><td>${hhmm(top.t)}</td><td class="c-${c}">${c}</td><td>&ndash;</td></tr>`; } }
+  $("peakTbl").innerHTML=ph;
+  let th="<tr><th>Hour</th><th>Time</th>"+ks.map(k=>`<th style="color:${MC[k]}">${MN[k]}</th>`).join("")+"<th>Spread</th><th>Observed</th></tr>";
+  rows.forEach(r=>{ th+=`<tr><td>+${r.h} h</td><td>${hhmm(r.time)}</td>${r.v.map(x=>`<td>${x.toFixed(1)}</td>`).join("")}<td class="sp">${r.sp.toFixed(1)}</td><td class="act">${r.a===null?"&ndash;":r.a.toFixed(1)}</td></tr>`; });
+  if(hasAct){ const ar=rows.filter(r=>r.a!==null);
+    if(ar.length) th+=`<tr class="sum"><td colspan="2">Mean absolute error (${ar.length} h)</td>${ks.map((k,j)=>`<td>${(ar.reduce((s,r)=>s+Math.abs(r.v[j]-r.a),0)/ar.length).toFixed(1)}</td>`).join("")}<td></td><td></td></tr>`; }
+  $("cmpTbl").innerHTML=th;
+}
+
+function drawChart(cv,d,keys,o){
+  const dpr=window.devicePixelRatio||1, W=cv.clientWidth, Hh=cv.clientHeight; if(!W) return; cv.width=W*dpr; cv.height=Hh*dpr;
+  const c=cv.getContext("2d"); c.scale(dpr,dpr); c.clearRect(0,0,W,Hh);
+  const L=44,R=12,T=14,B=38, pw=W-L-R, ph=Hh-T-B;
+  const t0=new Date(d.now.time).getTime(), x0=t0-24*3600e3, x1=t0+24*3600e3;
+  const vals=[...d.history.map(p=>p.v),...AV(d).flatMap(k=>d.forecasts[k].map(p=>p.pm25)),...(d.future||[]).map(p=>p.v)].filter(v=>v!==null);
+  const ymax=Math.max(60,Math.ceil(Math.max(...vals)*1.12/10)*10);
+  const X=t=>L+(t-x0)/(x1-x0)*pw, Y=v=>T+ph-(v/ymax)*ph;
+  cv._s={L,pw,T,ph,x0,x1,X,Y};
+  c.fillStyle="rgba(60,122,75,.07)"; c.fillRect(L,Y(35.4),pw,Y(0)-Y(35.4));
+  c.fillStyle="rgba(192,123,18,.08)"; c.fillRect(L,Y(Math.min(125.4,ymax)),pw,Y(35.4)-Y(Math.min(125.4,ymax)));
+  if(ymax>125.4){ c.fillStyle="rgba(165,48,29,.09)"; c.fillRect(L,Y(ymax),pw,Y(125.4)-Y(ymax)); }
+  c.font="11px ui-monospace,Menlo,monospace"; c.textBaseline="alphabetic"; c.textAlign="right";
+  const step=ymax>150?40:20; c.strokeStyle="rgba(28,26,21,.08)"; c.lineWidth=1; c.fillStyle=MUTED;
+  for(let v=0;v<=ymax;v+=step){ c.beginPath(); c.moveTo(L,Y(v)); c.lineTo(L+pw,Y(v)); c.stroke(); c.fillText(v,L-6,Y(v)+4); }
+  const hl=(v,txt,dash,col,right)=>{ c.save(); c.strokeStyle=col; c.lineWidth=1.2; c.setLineDash(dash); c.beginPath(); c.moveTo(L,Y(v)); c.lineTo(L+pw,Y(v)); c.stroke(); c.restore(); c.fillStyle=col; c.textAlign=right?"right":"left"; c.fillText(txt,right?L+pw-6:L+6,right?Y(v)+13:Y(v)-5); };
+  hl(35.4,"CAUTION above 35.4",[],COL.CAUTION); if(o.scenario) hl(24.8,"early alert 24.8 (70% of 35.4, project rule)",[3,4],"#8a8472",true); if(ymax>125.4) hl(125.4,"UNSAFE above 125.4",[],COL.UNSAFE);
+  c.fillStyle=MUTED; c.textAlign="center"; c.strokeStyle="rgba(28,26,21,.06)";
+  for(let h=-24;h<=24;h+=6){ const t=t0+h*3600e3,x=X(t); c.beginPath(); c.moveTo(x,T); c.lineTo(x,T+ph); c.stroke(); c.fillText(hhmm(new Date(t).toISOString()),x,Hh-20);
+    if(h%24===0) c.fillText(new Date(t).toLocaleDateString("en-GB",{day:"2-digit",month:"short",timeZone:"Asia/Riyadh"}),x,Hh-6); }
+  c.save(); c.strokeStyle=INK; c.lineWidth=1; c.setLineDash([2,3]); c.beginPath(); c.moveTo(X(t0),T); c.lineTo(X(t0),T+ph); c.stroke(); c.restore();
+  c.fillStyle=INK; c.textAlign="left"; c.fillText("now",X(t0)+5,T+11);
+  const clip=o.reveal!==undefined&&o.reveal<1; if(clip){ c.save(); c.beginPath(); c.rect(0,0,L+pw*o.reveal,Hh); c.clip(); }
+  if(o.band && keys.length>1){ const n=d.forecasts[keys[0]].length, lo=[], hi=[];
+    for(let i=0;i<n;i++){ const v=keys.map(k=>d.forecasts[k][i].pm25), x=X(new Date(d.forecasts[keys[0]][i].time).getTime()); lo.push([x,Y(Math.min(...v))]); hi.push([x,Y(Math.max(...v))]); }
+    c.fillStyle="rgba(28,26,21,.14)"; c.beginPath(); c.moveTo(X(t0),Y(d.now.pm25)); hi.forEach(p=>c.lineTo(p[0],p[1])); lo.reverse().forEach(p=>c.lineTo(p[0],p[1])); c.closePath(); c.fill(); }
+  c.strokeStyle=INK; c.lineWidth=2; c.lineJoin="round"; c.beginPath(); let st=false;
+  d.history.forEach(p=>{ if(p.v===null){ st=false; return; } const x=X(new Date(p.t).getTime()),y=Y(p.v); if(!st){ c.moveTo(x,y); st=true; } else c.lineTo(x,y); }); c.stroke();
+  if(o.scenario && d.momentum){ const m=d.momentum; c.save(); c.strokeStyle=COL.UNSAFE; c.lineWidth=2; c.setLineDash([7,5]); c.beginPath(); c.moveTo(X(t0),Y(d.now.pm25)); c.lineTo(X(t0+m.hours*3600e3),Y(m.boundary)); c.stroke(); c.restore(); }
+  keys.forEach(k=>{ c.strokeStyle=MC[k]; c.fillStyle=MC[k]; c.lineWidth=2.6; c.beginPath(); c.moveTo(X(t0),Y(d.now.pm25));
+    d.forecasts[k].forEach(p=>c.lineTo(X(new Date(p.time).getTime()),Y(p.pm25))); c.stroke();
+    d.forecasts[k].forEach(p=>{ c.beginPath(); c.arc(X(new Date(p.time).getTime()),Y(p.pm25),2.4,0,7); c.fill(); }); });
+  if(d.future){ c.fillStyle=INK; d.future.forEach(p=>{ if(p.v===null) return; c.beginPath(); c.arc(X(new Date(p.t).getTime()),Y(p.v),3.4,0,7); c.fill(); });
+    const top=d.future.filter(p=>p.v!==null).sort((a,b)=>b.v-a.v)[0]; if(top){ c.textAlign="left"; c.fillText("observed max: "+top.v.toFixed(0),X(new Date(top.t).getTime())+8,Y(top.v)+4); } }
+  if(clip) c.restore();
+  if(o.selH){ const ts=t0+o.selH*3600e3; c.save(); c.strokeStyle=INK; c.lineWidth=1; c.setLineDash([4,3]); c.beginPath(); c.moveTo(X(ts),T); c.lineTo(X(ts),T+ph); c.stroke(); c.restore();
+    keys.forEach(k=>{ const p=d.forecasts[k].find(q=>q.h===o.selH); if(!p) return; c.beginPath(); c.arc(X(ts),Y(p.pm25),6,0,7); c.fillStyle="#fff"; c.fill(); c.lineWidth=3; c.strokeStyle=MC[k]; c.stroke(); }); }
+}
+
+function hover(wrap,cv,d,keys){
+  const tip=wrap.querySelector(".tip"), cur=wrap.querySelector(".cursor");
+  const hist={}; d.history.forEach(p=>{ if(p.v!==null) hist[hourKey(p.t)]=p.v; });
+  const fut={}; (d.future||[]).forEach(p=>{ if(p.v!==null) fut[hourKey(p.t)]=p.v; });
+  const fc={}; AV(d).forEach(k=>{ fc[k]={}; d.forecasts[k].forEach(p=>fc[k][hourKey(p.time)]=p.pm25); });
+  const hn=hourKey(d.now.time);
+  cv.onpointerleave=()=>{ tip.style.display="none"; cur.style.display="none"; };
+  cv.onpointermove=e=>{
+    const s=cv._s; if(!s) return; const r=cv.getBoundingClientRect(), x=e.clientX-r.left;
+    const t=s.x0+(x-s.L)/s.pw*(s.x1-s.x0), hk=Math.round(t/3600e3);
+    if(x<s.L||x>s.L+s.pw||hk*3600e3<s.x0||hk*3600e3>s.x1){ cv.onpointerleave(); return; }
+    const xs=s.X(hk*3600e3), off=hk-hn;
+    let h=`<div class="tt">${hhmm(new Date(hk*3600e3).toISOString())} Riyadh &middot; ${off===0?"now":off>0?"+"+off+" h":off+" h"}</div>`;
+    const m = hist[hk]!==undefined ? hist[hk] : fut[hk];
+    if(m!==undefined) h+=`<div><span class="dot" style="background:#fff"></span>${off>0?"Observed":"Measured"}: <b>${m.toFixed(1)}</b> ${cls(m)}</div>`;
+    else if(off<=0 || d.future) h+=`<div style="opacity:.7">No sensor reading</div>`;
+    keys.forEach(k=>{ if(!fc[k]) return; const v=fc[k][hk]; if(v!==undefined) h+=`<div><span class="dot" style="background:${MC[k]}"></span>${MN[k]}: <b>${v.toFixed(1)}</b> ${cls(v)}</div>`; });
+    tip.innerHTML=h; tip.style.display="block"; cur.style.display="block"; cur.style.left=xs+"px"; cur.style.height=s.ph+"px";
+    const tw=tip.offsetWidth; let left=xs+14; if(left+tw>cv.clientWidth) left=xs-tw-14; tip.style.left=Math.max(0,left)+"px"; tip.style.top="20px";
+  };
+}
+window.addEventListener("resize",()=>{ if(last && screen==="result") renderAll(false); });
+</script>
+</body>
+</html>
