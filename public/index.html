@@ -240,7 +240,7 @@
   <section class="screen" id="s-model">
     <button class="back" id="backModel">&larr; Back</button>
     <div class="qhead">Choose a model</div>
-    <p class="sub" id="modelSub">The model can be changed again on the results page. All three use the same 23 features.</p>
+    <p class="sub" id="modelSub">The model can be changed again on the results page. All three use the same 25 features.</p>
     <div class="mcs">
       <button class="mchoice" data-k="lr" style="--c:var(--lr);--i:0"><b>Linear Regression</b><span>Linear model, one equation per forecast hour.</span><span class="tag">Show forecast &rarr;</span></button>
       <button class="mchoice" data-k="xgb" style="--c:var(--xgb);--i:1"><b>Tuned XGBoost</b><span>Gradient-boosted trees (150 trees, depth 2), tuned.</span><span class="tag">Show forecast &rarr;</span></button>
@@ -379,7 +379,7 @@ function renderStepper(){
   st.querySelectorAll(".st.done").forEach(b=>b.onclick=()=>{ const s=b.dataset.s; if(s==="type"){ startOver(); } else show(s); });
 }
 function startOver(){ kind=null; $("warn").style.display="none"; show("type"); }
-$("pickLive").onclick=()=>{ kind="live"; $("modelSub").textContent="The model can be changed again on the results page. All three use the same 23 features."; $("backModel").dataset.back="type"; show("model"); };
+$("pickLive").onclick=()=>{ kind="live"; $("modelSub").textContent="The model can be changed again on the results page. All three use the same 25 features."; $("backModel").dataset.back="type"; show("model"); };
 $("pickPast").onclick=()=>{ kind="past"; $("backModel").dataset.back="day"; show("day"); };
 document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>show(b.dataset.back));
 $("backModel").onclick=()=>show(kind==="past"?"day":"type");
@@ -418,7 +418,7 @@ setInterval(loadPresets, 15*60*1000);                       // refresh the avail
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) loadPresets(); });
 $("when").oninput=()=>{ when=$("when").value; document.querySelectorAll(".pc").forEach(x=>x.classList.toggle("on",x.dataset.t===when)); $("dayNext").disabled=!when; };
 $("dayNext").onclick=goModel;
-function goModel(){ $("modelSub").textContent="Forecast for "+fmt(when+":00+03:00")+" (Riyadh time). The model can be changed again on the results page. All three use the same 23 features."; show("model"); }
+function goModel(){ $("modelSub").textContent="Forecast for "+fmt(when+":00+03:00")+" (Riyadh time). The model can be changed again on the results page. All three use the same 25 features."; show("model"); }
 
 /* ---------- running ---------- */
 function stages(){ return kind==="past" ? ["Reading the sensor data","Training Linear Regression","Training Tuned XGBoost","Training Tuned Random Forest","Preparing the forecast"] : ["Fetching the newest sensor reading","Preparing the three models","Calculating the forecast"]; }
@@ -506,7 +506,7 @@ function renderForecast(d,anim){
 
 function renderCompare(d,anim){
   const ks=AV(d), act=actualMap(d), hasAct=!!d.future;
-  $("cSub").textContent=(hasAct?"Past data: "+fmt(d.now.time)+" Riyadh time. All three models were trained only on data before this hour and use the same 23 features. Black dots: observed values.":"Newest reading: "+fmt(d.now.time)+" Riyadh time. All three models use the same 23 features. Observed values for the coming hours do not exist yet; use Past data to compare against them.")+" Hover the chart to read values. Select a model name to show or hide it.";
+  $("cSub").textContent=(hasAct?"Past data: "+fmt(d.now.time)+" Riyadh time. All three models were trained only on data before this hour and use the same 25 features. Black dots: observed values.":"Newest reading: "+fmt(d.now.time)+" Riyadh time. All three models use the same 25 features. Observed values for the coming hours do not exist yet; use Past data to compare against them.")+" Hover the chart to read values. Select a model name to show or hide it.";
   $("cmpLegend").innerHTML=ks.map(k=>`<button class="chip ${visible[k]?"on":""}" data-k="${k}" style="--c:${MC[k]}"><i></i>${MN[k]}</button>`).join("")+`<span class="k"><i style="background:${INK}"></i>Measured${hasAct?" / observed":""}</span><span class="k"><i style="background:rgba(28,26,21,.2);height:10px"></i>Spread</span>`;
   $("cmpLegend").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{ const k=c.dataset.k, n=ks.filter(x=>visible[x]).length; if(visible[k]&&n===1) return; visible[k]=!visible[k]; renderCompare(d,false); });
   const vis=ks.filter(k=>visible[k]), cv=$("chart2");

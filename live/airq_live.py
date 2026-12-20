@@ -143,7 +143,7 @@ def origin_features(g, h):
     return X, y
 
 
-# The three models offered by the web application. All use the same 23 features (origin_features), one model per forecast distance.
+# The three models offered by the web application. All use the same 25 features (origin_features), one model per forecast distance.
 # Settings are the tuned ones from the model-comparison sections of the notebook.
 MODEL_NAMES = {"lr": "Linear Regression", "xgb": "Tuned XGBoost", "rf": "Tuned Random Forest"}
 

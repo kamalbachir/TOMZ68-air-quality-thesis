@@ -60,7 +60,7 @@ The hosted version runs the same code as the local one, with three differences, 
 
 ## Models and classes
 
-- **Models:** Linear Regression, tuned XGBoost (150 trees, depth 2) and tuned Random Forest (300 trees, depth 6). One model per forecast hour (1 to 24), all on the same 23 features.
+- **Models:** Linear Regression, tuned XGBoost (150 trees, depth 2) and tuned Random Forest (300 trees, depth 6). One model per forecast hour (1 to 24), all on the same 25 features.
 - **Classes:** the limits 35.4 and 125.4 µg/m³ are US EPA 2024 PM2.5 breakpoints. SAFE, CAUTION and UNSAFE are this project's grouping of the EPA bands (SAFE = Good and Moderate, CAUTION = Unhealthy for Sensitive Groups and Unhealthy, UNSAFE = Very Unhealthy and Hazardous).
 - **Early alert:** the level 24.8 (70% of 35.4) is this project's own rule, not an EPA value. It is described and tested in Section 13.3 of the notebook.
 - **Limits:** the forecast follows the current level but does not predict the top of a peak. The tuned XGBoost and Random Forest never predicted an UNSAFE hour in 2026. The early-warning rule, not the forecast, covers that case (Sections 13.1 and 13.3).

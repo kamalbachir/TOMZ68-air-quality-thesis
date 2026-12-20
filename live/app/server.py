@@ -51,7 +51,7 @@ def refresh_base(force=False):
 _models = {}
 
 
-# The three models of the thesis, all trained on the same 23 features (A.origin_features), one model per forecast distance.
+# The three models of the thesis, all trained on the same 25 features (A.origin_features), one model per forecast distance.
 # Settings are the tuned ones from the notebook: XGBoost (150 trees, depth 2, lr 0.03, L1/L2 penalties) and the regularized
 # Random Forest (300 trees, depth 6, min leaf 8, sqrt features).
 MODEL_NAMES = A.MODEL_NAMES
